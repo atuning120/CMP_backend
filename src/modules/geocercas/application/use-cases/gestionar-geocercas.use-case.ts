@@ -13,7 +13,7 @@ import type {
 } from '../../domain/repositories/geocerca.repository.port';
 import { geocercaError } from '../geocerca.errors';
 
-const ROLES_EDICION = ['ADMIN'];
+const ROLES_EDICION = ['JEFE_TURNO', 'ADMIN'];
 const LARGO_MAXIMO_NOMBRE = 100;
 const MAXIMO_VERTICES = 500;
 // Código del distintivo: hasta 4 letras, dígitos o guiones (cabe en el cuadrado del listado)
@@ -60,7 +60,7 @@ export const leerPoligono = (valor: unknown): PoligonoGeoJson | null => {
 const leerTexto = (valor: unknown): string | null => (typeof valor === 'string' && valor.trim() ? valor.trim() : null);
 
 /**
- * Crea, edita y desactiva áreas y zonas de trabajo (solo ADMIN). Reglas:
+ * Crea, edita y desactiva áreas y zonas de trabajo (JEFE_TURNO y ADMIN). Reglas:
  * - el polígono debe ser válido (sin auto-intersecciones);
  * - una zona debe quedar dentro del polígono de su área;
  * - un área no puede achicarse dejando zonas activas fuera.
@@ -98,7 +98,7 @@ export class GestionarGeocercasUseCase {
     await this.escrituraRepo.editarArea(idArea, { ...edicion, ...this.leerDistintivo(dto, actual) }, autor.idUsuario);
   }
 
-  // Recibe todas las áreas activas en el nuevo orden; una lista desactualizada (otro ADMIN creó o
+  // Recibe todas las áreas activas en el nuevo orden; una lista desactualizada (otra persona creó o
   // desactivó un área entretanto) se rechaza para no dejar posiciones repetidas o huecas
   async reordenarAreas(dto: { idsAreas?: unknown }, autor: Autor): Promise<void> {
     this.exigirPermiso(autor);

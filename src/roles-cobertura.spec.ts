@@ -65,19 +65,20 @@ const MATRIZ: Record<string, string> = {
   // Datos propios del usuario en el panel web (recorrido guiado del primer ingreso)
   'GET /perfil/recorridos': 'ADMIN,JEFE_TURNO,VISOR',
   'PUT /perfil/recorridos/:recorrido': 'ADMIN,JEFE_TURNO,VISOR',
+  // Geocercas: las editan jefes de turno y administradores (leerlas, cualquiera: ver arriba)
+  'POST /geocercas/areas': GESTION,
+  'PUT /geocercas/areas/orden': GESTION,
+  'PATCH /geocercas/areas/:idArea': GESTION,
+  'DELETE /geocercas/areas/:idArea': GESTION,
+  'POST /geocercas/areas/:idArea/zonas': GESTION,
+  'PATCH /geocercas/zonas/:idZona': GESTION,
+  'DELETE /geocercas/zonas/:idZona': GESTION,
   // Administración
   'GET /usuarios': 'ADMIN',
   'POST /usuarios': 'ADMIN',
   'PATCH /usuarios/:idUsuario': 'ADMIN',
   'PATCH /usuarios/:idUsuario/activo': 'ADMIN',
   'PATCH /usuarios/:idUsuario/rol': 'ADMIN',
-  'POST /geocercas/areas': 'ADMIN',
-  'PUT /geocercas/areas/orden': 'ADMIN',
-  'PATCH /geocercas/areas/:idArea': 'ADMIN',
-  'DELETE /geocercas/areas/:idArea': 'ADMIN',
-  'POST /geocercas/areas/:idArea/zonas': 'ADMIN',
-  'PATCH /geocercas/zonas/:idZona': 'ADMIN',
-  'DELETE /geocercas/zonas/:idZona': 'ADMIN',
   // Versiones de la app móvil (la página de descarga es pública, ver PUBLICAS)
   'GET /app-movil/admin/versiones': 'ADMIN',
   'POST /app-movil/admin/versiones/subida': 'ADMIN',
