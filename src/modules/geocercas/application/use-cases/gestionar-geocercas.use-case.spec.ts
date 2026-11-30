@@ -104,7 +104,7 @@ describe('GestionarGeocercasUseCase', () => {
     expect(escritura.crearArea).not.toHaveBeenCalled();
   });
 
-  it.each(['JEFE_TURNO', 'VISOR', 'OPERADOR'])('un %s no puede modificar geocercas', async (rol) => {
+  it.each(['VISOR', 'OPERADOR'])('un %s no puede modificar geocercas', async (rol) => {
     const { escritura, useCase } = crear();
 
     expect(await codigoDe(useCase.crearArea({ nombre: 'X', poligono: CUADRADO }, { rol, idUsuario: 2 }))).toBe('SIN_PERMISO');
@@ -157,12 +157,25 @@ describe('GestionarGeocercasUseCase', () => {
     expect(escritura.reordenarAreas).toHaveBeenCalledWith([8, 5, 6]);
   });
 
-  it('solo un ADMIN reordena las áreas', async () => {
+  it('un JEFE_TURNO también crea, edita, reordena y desactiva geocercas', async () => {
+    const { escritura, useCase } = crear();
+    const jefe = { rol: 'JEFE_TURNO', idUsuario: 2 };
+
+    await useCase.crearArea({ nombre: 'X', poligono: CUADRADO }, jefe);
+    await useCase.editarZona(9, { nombre: 'Tolva Norte' }, jefe);
+    await useCase.reordenarAreas({ idsAreas: [8, 5, 6] }, jefe);
+    await useCase.desactivarZona(9, jefe);
+
+    expect(escritura.crearArea).toHaveBeenCalled();
+    expect(escritura.editarZona).toHaveBeenCalled();
+    expect(escritura.reordenarAreas).toHaveBeenCalledWith([8, 5, 6]);
+    expect(escritura.desactivarZona).toHaveBeenCalled();
+  });
+
+  it('un VISOR no reordena las áreas', async () => {
     const { escritura, useCase } = crear();
 
-    expect(await codigoDe(useCase.reordenarAreas({ idsAreas: [8, 5, 6] }, { rol: 'JEFE_TURNO', idUsuario: 2 }))).toBe(
-      'SIN_PERMISO',
-    );
+    expect(await codigoDe(useCase.reordenarAreas({ idsAreas: [8, 5, 6] }, { rol: 'VISOR', idUsuario: 2 }))).toBe('SIN_PERMISO');
     expect(escritura.reordenarAreas).not.toHaveBeenCalled();
   });
 

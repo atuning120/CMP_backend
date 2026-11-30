@@ -7,10 +7,10 @@ import { ObtenerMapaGeocercasUseCase } from '../../../application/use-cases/obte
 import { GestionarGeocercasUseCase } from '../../../application/use-cases/gestionar-geocercas.use-case';
 import type { Autor, GeocercaDto } from '../../../application/use-cases/gestionar-geocercas.use-case';
 
-// Mapa de geocercas del panel web. Leer: cualquier usuario con sesión; escribir: solo ADMIN
+// Mapa de geocercas del panel web. Leer: cualquier usuario con sesión; escribir: jefes de turno y administradores
 @Controller('geocercas')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN')
+@Roles('JEFE_TURNO', 'ADMIN')
 export class GeocercaController {
   constructor(
     private readonly obtenerMapaUseCase: ObtenerMapaGeocercasUseCase,

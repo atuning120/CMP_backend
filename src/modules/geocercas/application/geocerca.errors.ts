@@ -14,7 +14,7 @@ export type GeocercaErrorCode =
 export const geocercaError = (code: GeocercaErrorCode, detalle?: string) => {
   switch (code) {
     case 'SIN_PERMISO':
-      return new ForbiddenException({ statusCode: 403, code, message: 'Solo un administrador puede modificar geocercas' });
+      return new ForbiddenException({ statusCode: 403, code, message: 'Solo un jefe de turno o un administrador puede modificar geocercas' });
     case 'DATOS_INVALIDOS':
       return new BadRequestException({ statusCode: 400, code, message: detalle ?? 'Datos de la geocerca incompletos' });
     case 'POLIGONO_INVALIDO':

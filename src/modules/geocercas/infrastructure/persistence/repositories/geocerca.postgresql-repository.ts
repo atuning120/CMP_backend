@@ -48,7 +48,7 @@ export class GeocercaPostgresqlRepository implements GeocercaRepositoryPort, Geo
     const areas = await this.areaRepository.find({
       select: AREA_COLUMNS,
       where: { estado: 'ACTIVA' },
-      // Orden elegido por el ADMIN; las áreas sin orden (nuevas) quedan al final (NULLS LAST en ASC)
+      // Orden elegido en el panel web; las áreas sin orden (nuevas) quedan al final (NULLS LAST en ASC)
       order: { orden: 'ASC', nombre: 'ASC' },
     });
     return areas.map((area) => this.mapArea(area));
