@@ -58,10 +58,11 @@ const MATRIZ: Record<string, string> = {
   'POST /alertas/:idAlerta/horometro-final': GESTION,
   'GET /historial': GESTION,
   'GET /historial/excel': GESTION,
-  'GET /dashboards/cargas': GESTION,
-  'POST /dashboards/cargas/previsualizar': GESTION,
-  'POST /dashboards/cargas': GESTION,
-  'GET /dashboards/:tipo': GESTION,
+  // Dashboards y estado de pago: solo ADMIN (montos del contratista)
+  'GET /dashboards/cargas': 'ADMIN',
+  'POST /dashboards/cargas/previsualizar': 'ADMIN',
+  'POST /dashboards/cargas': 'ADMIN',
+  'GET /dashboards/:tipo': 'ADMIN',
   // Datos propios del usuario en el panel web (recorrido guiado del primer ingreso)
   'GET /perfil/recorridos': 'ADMIN,JEFE_TURNO,VISOR',
   'PUT /perfil/recorridos/:recorrido': 'ADMIN,JEFE_TURNO,VISOR',

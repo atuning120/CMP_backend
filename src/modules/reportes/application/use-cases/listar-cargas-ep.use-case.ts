@@ -3,8 +3,8 @@ import { CARGA_EP_REPOSITORY } from '../../domain/repositories/carga-ep.reposito
 import type { CargaEp, CargaEpRepositoryPort } from '../../domain/repositories/carga-ep.repository.port';
 import { reporteError } from '../reporte.errors';
 
-// Los dashboards los ven y el Excel lo cargan solo ADMIN y JEFE_TURNO (el VISOR no tiene acceso)
-export const ROLES_DASHBOARD = ['ADMIN', 'JEFE_TURNO'];
+// Los dashboards los ve y el Excel lo carga solo ADMIN: el estado de pago trae datos sensibles (montos del contratista)
+export const ROLES_DASHBOARD = ['ADMIN'];
 
 export const exigirRolDashboard = (rol: string) => {
   if (!ROLES_DASHBOARD.includes(rol)) throw reporteError('SIN_PERMISO');

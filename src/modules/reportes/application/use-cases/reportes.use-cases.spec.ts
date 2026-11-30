@@ -66,7 +66,7 @@ const crear = (lectura: LecturaExcelEp | null, existente: CargaEp | null = null)
   };
 };
 
-const solicitud = { rol: 'JEFE_TURNO', periodo: '2026-06', fechaDesde: '2026-05-25', fechaHasta: '2026-06-25', archivo: xlsx() };
+const solicitud = { rol: 'ADMIN', periodo: '2026-06', fechaDesde: '2026-05-25', fechaHasta: '2026-06-25', archivo: xlsx() };
 
 const codigoDe = async (promesa: Promise<unknown>) => {
   try {
@@ -88,9 +88,10 @@ describe('Carga del Excel del estado de pago', () => {
     errores: [],
   };
 
-  it('solo ADMIN y JEFE_TURNO cargan; valida período, rango y archivo antes de leerlo', async () => {
+  it('solo ADMIN carga; valida período, rango y archivo antes de leerlo', async () => {
     const { previsualizar, lector } = crear(lecturaValida);
     expect(await codigoDe(previsualizar.execute({ ...solicitud, rol: 'VISOR' }))).toBe('SIN_PERMISO');
+    expect(await codigoDe(previsualizar.execute({ ...solicitud, rol: 'JEFE_TURNO' }))).toBe('SIN_PERMISO');
     expect(await codigoDe(previsualizar.execute({ ...solicitud, periodo: '2026-13' }))).toBe('PERIODO_INVALIDO');
     expect(await codigoDe(previsualizar.execute({ ...solicitud, fechaHasta: '2026-05-24' }))).toBe('RANGO_INVALIDO');
     expect(await codigoDe(previsualizar.execute({ ...solicitud, fechaDesde: '2026-02-30' }))).toBe('RANGO_INVALIDO');
@@ -191,9 +192,11 @@ describe('Carga del Excel del estado de pago', () => {
 describe('Dashboards', () => {
   const ahora = new Date('2026-07-02T15:00:00.000Z');
 
-  it('solo ADMIN y JEFE_TURNO ven los dashboards; el visor y el operador no', async () => {
+  it('solo ADMIN ve los dashboards; el jefe de turno, el visor y el operador no', async () => {
     const { listar, dashboard } = crear(null);
-    await expect(listar.execute('JEFE_TURNO')).resolves.toEqual([cargaJunio]);
+    await expect(listar.execute('ADMIN')).resolves.toEqual([cargaJunio]);
+    expect(await codigoDe(listar.execute('JEFE_TURNO'))).toBe('SIN_PERMISO');
+    expect(await codigoDe(dashboard.execute({ rol: 'JEFE_TURNO', tipo: 'OPERACION' }, ahora))).toBe('SIN_PERMISO');
     expect(await codigoDe(listar.execute('VISOR'))).toBe('SIN_PERMISO');
     expect(await codigoDe(dashboard.execute({ rol: 'VISOR', tipo: 'OPERACION' }, ahora))).toBe('SIN_PERMISO');
     expect(await codigoDe(listar.execute('OPERADOR'))).toBe('SIN_PERMISO');
@@ -202,7 +205,7 @@ describe('Dashboards', () => {
 
   it('operación va sin filtros bloqueados; estado de pago y comparación bloquean la carga vigente del mes', async () => {
     const { dashboard, firmador, cargaRepo } = crear(null, cargaJunio);
-    await expect(dashboard.execute({ rol: 'JEFE_TURNO', tipo: 'OPERACION' }, ahora)).resolves.toMatchObject({ carga: null });
+    await expect(dashboard.execute({ rol: 'ADMIN', tipo: 'OPERACION' }, ahora)).resolves.toMatchObject({ carga: null });
     expect(firmador.firmar).toHaveBeenLastCalledWith('OPERACION', {}, ahora);
 
     const estadoPago = await dashboard.execute({ rol: 'ADMIN', tipo: 'ESTADO_PAGO', periodo: '2026-06' }, ahora);
@@ -210,7 +213,7 @@ describe('Dashboards', () => {
     expect(cargaRepo.buscarVigente).toHaveBeenCalledWith('2026-06');
     expect(estadoPago).toMatchObject({ carga: cargaJunio, expiraEn: new Date('2026-07-02T16:00:00.000Z') });
 
-    const comparacion = await dashboard.execute({ rol: 'JEFE_TURNO', tipo: 'COMPARACION', periodo: '2026-06' }, ahora);
+    const comparacion = await dashboard.execute({ rol: 'ADMIN', tipo: 'COMPARACION', periodo: '2026-06' }, ahora);
     expect(firmador.firmar).toHaveBeenLastCalledWith('COMPARACION', { id_carga: 7 }, ahora);
     expect(comparacion).toMatchObject({ carga: cargaJunio });
   });
