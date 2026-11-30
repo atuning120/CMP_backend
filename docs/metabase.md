@@ -208,6 +208,6 @@ Tarjetas sugeridas (filtro `id_carga` bloqueado en todas):
 La diferencia total puede ocultar errores que se compensan (+3 h un día, −3 h otro): por eso van también las jornadas por
 estado y el detalle.
 
-La carga del Excel la hace la web (ADMIN y JEFE_TURNO) con `POST /dashboards/cargas/previsualizar` y
+La carga del Excel la hace la web (solo ADMIN, que también es el único que ve los dashboards) con `POST /dashboards/cargas/previsualizar` y
 `POST /dashboards/cargas`; del archivo solo se leen la hoja "Base de datos" y las tablas de tarifas de la hoja
 "EP #NN MLC" (una carga sin esa hoja o sin alguna de las dos tablas se rechaza).

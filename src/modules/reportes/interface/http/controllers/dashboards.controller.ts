@@ -30,10 +30,11 @@ const TIPOS: Record<string, TipoDashboard> = { operacion: 'OPERACION', 'estado-p
 // Con límite: multer corta la subida al pasar los 10 MB en vez de guardar el archivo entero en memoria
 const subidaExcel = FileInterceptor('archivo', { limits: { fileSize: TAMANO_MAXIMO_EXCEL, files: 1 } });
 
-// Dashboards de Metabase embebidos en la web y carga mensual del Excel del estado de pago (EP) del contratista
+// Dashboards de Metabase embebidos en la web y carga mensual del Excel del estado de pago (EP) del contratista.
+// Solo ADMIN: el estado de pago trae montos y tarifas del contratista, que el jefe de turno no debe ver
 @Controller('dashboards')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('JEFE_TURNO', 'ADMIN')
+@Roles('ADMIN')
 export class DashboardsController {
   constructor(
     private readonly previsualizarCargaEpUseCase: PrevisualizarCargaEpUseCase,

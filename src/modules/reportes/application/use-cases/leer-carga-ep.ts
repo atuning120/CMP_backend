@@ -6,7 +6,7 @@ import { reporteError } from '../reporte.errors';
 export const TAMANO_MAXIMO_EXCEL = 10 * 1024 * 1024;
 const MAXIMO_DIAS_RANGO = 62;
 const MAXIMO_ERRORES_INFORMADOS = 100;
-const ROLES_CARGA = ['ADMIN', 'JEFE_TURNO'];
+const ROLES_CARGA = ['ADMIN'];
 
 export interface ArchivoEp {
   buffer: Buffer;
