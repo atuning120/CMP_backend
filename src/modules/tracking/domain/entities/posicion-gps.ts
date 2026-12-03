@@ -20,7 +20,8 @@ export interface PuntoRecorrido {
   velocidad: number | null; // km/h
 }
 
-// Posición ya asociada a la máquina en la que estaba instalado el dispositivo en ese momento
+// Posición ya asociada a la máquina en la que estaba instalado el dispositivo en ese momento (en /tracking/ultimas, la
+// de un GPS real va en la máquina en que está hoy)
 export interface PosicionMaquina {
   idMaquina: number;
   fechaHora: Date;
