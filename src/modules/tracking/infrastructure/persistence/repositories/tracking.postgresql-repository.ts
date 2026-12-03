@@ -124,23 +124,28 @@ export class TrackingPostgresqlRepository implements TrackingRepositoryPort {
   }
 
   async ultimasPorMaquina(desde: Date, desdeGpsReal: Date): Promise<PosicionMaquina[]> {
-    // La de los GPS reales se busca por dispositivo (índice id_gps, timestamp): su ventana es más larga
+    // Las de la app móvil (teléfono del operador) son de la máquina en que se guardaron. La de un GPS real es la última
+    // del equipo, sea de la máquina que sea, y se muestra en la máquina en que está hoy: al moverlo a otra máquina su
+    // marcador pasa a ella de inmediato, y la anterior deja de aparecer en ese punto (el GPS ya no está ahí). Se busca
+    // por dispositivo (índice id_gps, timestamp) y su ventana es más larga
     const filas: FilaPosicion[] = await this.dataSource.query(
       `WITH recientes AS (
          SELECT DISTINCT ON (id_maquina) ${COLUMNAS_POSICION}
          FROM tracking_history
          WHERE "timestamp" >= $1 AND ubicacion IS NOT NULL
+           AND EXISTS (SELECT 1 FROM dispositivo_gps d WHERE d.id_gps = tracking_history.id_gps AND d.modelo = 'APP_MOVIL')
          ORDER BY id_maquina, "timestamp" DESC
        ),
        reales AS (
-         SELECT ultima.*
+         SELECT a.id_maquina, ultima.fecha_hora, ultima.latitud, ultima.longitud, ultima.velocidad, ultima.rumbo,
+                ultima.bateria, TRUE AS gps_real
          FROM asignacion_gps a
          JOIN dispositivo_gps d ON d.id_gps = a.id_gps AND d.modelo IS DISTINCT FROM 'APP_MOVIL'
          CROSS JOIN LATERAL (
-           SELECT ${COLUMNAS_POSICION}
+           SELECT "timestamp" AS fecha_hora, ST_Y(ubicacion) AS latitud, ST_X(ubicacion) AS longitud,
+                  velocidad, heading AS rumbo, nivel_bateria AS bateria
            FROM tracking_history
-           WHERE tracking_history.id_gps = a.id_gps AND tracking_history.id_maquina = a.id_maquina
-             AND "timestamp" >= $2 AND ubicacion IS NOT NULL
+           WHERE tracking_history.id_gps = a.id_gps AND "timestamp" >= $2 AND ubicacion IS NOT NULL
            ORDER BY "timestamp" DESC
            LIMIT 1
          ) ultima

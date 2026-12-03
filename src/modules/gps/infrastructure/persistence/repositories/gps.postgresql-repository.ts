@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource, QueryFailedError } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import { GpsModificadoError, ImeiDuplicadoError, MODELO_APP_MOVIL } from '../../../domain/repositories/gps.repository.port';
+import { EVENTO_GPS_REASIGNADO } from '../../../../../shared/application/eventos-gps';
 import type {
   AsignacionGps,
   CambioAsignacion,
@@ -32,7 +34,10 @@ const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class GpsPostgresqlRepository implements GpsRepositoryPort {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly eventos: EventEmitter2,
+  ) {}
 
   async listar(): Promise<DispositivoGps[]> {
     return this.consultar({});
@@ -183,6 +188,8 @@ export class GpsPostgresqlRepository implements GpsRepositoryPort {
         );
       }
     });
+    // Después del commit: el mapa web vuelve a pedir las últimas posiciones y ya debe ver la asignación nueva
+    this.eventos.emit(EVENTO_GPS_REASIGNADO);
   }
 
   private async bloquear(manager: EntityManager) {
