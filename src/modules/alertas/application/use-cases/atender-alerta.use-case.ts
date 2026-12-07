@@ -36,7 +36,7 @@ const TIPO_POR_PREFIJO = Object.fromEntries(Object.entries(PREFIJO_ALERTA).map((
 >;
 
 /**
- * Registra la atención de una alerta de turno (jefe de turno o administrador). La primera vez la deja atendida
+ * Registra la atención de una alerta de turno o de GPS (jefe de turno o administrador). La primera vez la deja atendida
  * (comentario opcional); después solo se agregan notas (comentario obligatorio). No se edita ni se borra nada:
  * queda quién, cuándo y qué dijo. Avisa en tiempo real a los demás paneles abiertos.
  */
@@ -56,7 +56,7 @@ export class AtenderAlertaUseCase {
   async execute({ idAlerta, comentario, autor, idCliente, atencionesVistas, fechaAccion }: AtenderAlertaDto): Promise<{ idAlerta: string; atenciones: AtencionAlerta[] }> {
     if (!ROLES_ALERTAS.includes(autor?.rol) || !autor.idUsuario) throw alertaError('SIN_PERMISO');
 
-    const partes = /^([EJAM])-(\d{1,9})$/.exec(typeof idAlerta === 'string' ? idAlerta : '');
+    const partes = /^([EJAMB])-(\d{1,9})$/.exec(typeof idAlerta === 'string' ? idAlerta : '');
     if (!partes) throw alertaError('ALERTA_NO_ENCONTRADA');
     const tipo = TIPO_POR_PREFIJO[partes[1]];
 
@@ -71,8 +71,9 @@ export class AtenderAlertaUseCase {
     const uuid = typeof idCliente === 'string' ? idCliente.toLowerCase() : null;
     const fecha = fechaDeAccion(fechaAccion);
 
-    const idTurno = await this.alertaRepo.turnoDeAlerta(tipo, Number(partes[2]));
-    if (idTurno === null) throw alertaError('ALERTA_NO_ENCONTRADA');
+    const alerta = await this.alertaRepo.buscarAlerta(tipo, Number(partes[2]));
+    if (!alerta) throw alertaError('ALERTA_NO_ENCONTRADA');
+    const { idTurno } = alerta;
     // Reintento de una atención ya registrada: se responde con lo que hay, sin agregarla otra vez
     if (uuid && (await this.atencionRepo.existeIdCliente(uuid))) return { idAlerta, atenciones: await this.atencionRepo.listar(idAlerta) };
 

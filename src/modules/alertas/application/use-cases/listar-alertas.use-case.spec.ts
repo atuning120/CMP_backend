@@ -12,6 +12,7 @@ const alerta = (n: number): AlertaTurno => ({
   zona: null,
   jornada: null,
   detencion: null,
+  gps: null,
   atenciones: [],
 });
 
@@ -19,7 +20,8 @@ const crear = (cantidad = 0, activas = 0) => {
   const alertaRepo = {
     listar: jest.fn(async (_filtro: FiltroAlertas) => Array.from({ length: cantidad }, (_, i) => alerta(i))),
     contarActivas: jest.fn(async () => activas),
-    turnoDeAlerta: jest.fn(async (_tipo: string, id: number) => id),
+    buscarAlerta: jest.fn(async () => ({ idTurno: 1 })),
+    revisarBaterias: jest.fn(async () => 0),
   } satisfies AlertaTurnoRepositoryPort;
   return { alertaRepo, listar: new ListarAlertasUseCase(alertaRepo) };
 };
@@ -39,6 +41,7 @@ describe('ListarAlertasUseCase', () => {
       incluirExtendidos: false,
       incluirCierresAutomaticos: true,
       incluirMantenciones: false,
+      incluirBaterias: false,
       estado: 'TODAS',
       desde: new Date(desde),
       hasta: null,
@@ -56,6 +59,23 @@ describe('ListarAlertasUseCase', () => {
     await listar.execute({ rol: 'JEFE_TURNO', desde });
     expect(alertaRepo.listar).toHaveBeenLastCalledWith(
       expect.objectContaining({ incluirExtendidos: true, incluirCierresAutomaticos: true, incluirMantenciones: true }),
+    );
+  });
+
+  it('las alertas de GPS y su contador solo van a quien las pide (el panel web; la app móvil no las sabe mostrar)', async () => {
+    const { alertaRepo, listar } = crear();
+    await listar.execute({ rol: 'JEFE_TURNO' });
+    expect(alertaRepo.listar).toHaveBeenLastCalledWith(expect.objectContaining({ incluirBaterias: false }));
+    expect(alertaRepo.contarActivas).toHaveBeenLastCalledWith(false);
+    await listar.execute({ rol: 'JEFE_TURNO', tipo: 'BATERIAS' });
+    expect(alertaRepo.listar).toHaveBeenLastCalledWith(expect.objectContaining({ incluirBaterias: false }));
+
+    await listar.execute({ rol: 'JEFE_TURNO', incluirGps: 'true' });
+    expect(alertaRepo.listar).toHaveBeenLastCalledWith(expect.objectContaining({ incluirBaterias: true, incluirExtendidos: true }));
+    expect(alertaRepo.contarActivas).toHaveBeenLastCalledWith(true);
+    await listar.execute({ rol: 'JEFE_TURNO', tipo: 'BATERIAS', incluirGps: 'true' });
+    expect(alertaRepo.listar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ incluirBaterias: true, incluirExtendidos: false, incluirCierresAutomaticos: false, incluirMantenciones: false }),
     );
   });
 

@@ -8,7 +8,7 @@ export interface AtencionAlertaRepositoryPort {
   // fecha null = ahora
   registrar(datos: {
     idAlerta: string;
-    idTurno: number;
+    idTurno: number | null; // null en las alertas de GPS
     idUsuario: number;
     comentario: string | null;
     idCliente: string | null;

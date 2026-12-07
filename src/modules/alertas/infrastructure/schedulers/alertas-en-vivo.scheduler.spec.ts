@@ -1,17 +1,20 @@
 import { AlertasEnVivoScheduler } from './alertas-en-vivo.scheduler';
 import type { DetectarAlertasNuevasUseCase } from '../../application/use-cases/detectar-alertas-nuevas.use-case';
 import type { NovedadAlertas, PublicadorAlertasPort } from '../../application/ports/publicador-alertas.port';
+import type { AlertaTurnoRepositoryPort } from '../../domain/repositories/alerta-turno.repository.port';
 
 const NOVEDAD = { nuevas: [], activas: 1 } as unknown as NovedadAlertas;
 
-const crear = (detectar: () => Promise<NovedadAlertas | null> = async () => NOVEDAD) => {
+const crear = (detectar: () => Promise<NovedadAlertas | null> = async () => NOVEDAD, cambiosBateria = 0) => {
   const execute = jest.fn(detectar);
   const publicar = jest.fn();
+  const revisarBaterias = jest.fn(async () => cambiosBateria);
   const scheduler = new AlertasEnVivoScheduler(
     { execute } as unknown as DetectarAlertasNuevasUseCase,
     { publicar } as unknown as PublicadorAlertasPort,
+    { revisarBaterias } as unknown as AlertaTurnoRepositoryPort,
   );
-  return { scheduler, execute, publicar };
+  return { scheduler, execute, publicar, revisarBaterias };
 };
 
 // Deja correr las promesas pendientes (la revisión es async)
@@ -54,6 +57,32 @@ describe('AlertasEnVivoScheduler', () => {
     terminar(null);
     await vaciar();
     expect(execute).toHaveBeenCalledTimes(2);
+  });
+
+  it('revisa la batería de los GPS cada minuto', async () => {
+    const { scheduler, revisarBaterias } = crear();
+    scheduler.onApplicationBootstrap();
+    jest.advanceTimersByTime(59_000);
+    expect(revisarBaterias).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1_000);
+    expect(revisarBaterias).toHaveBeenCalledTimes(1);
+    scheduler.onModuleDestroy();
+  });
+
+  it('si abrió o cerró una alerta de batería, revisa al instante y publica', async () => {
+    const { scheduler, execute, publicar } = crear(async () => NOVEDAD, 1);
+    await scheduler.revisarBaterias();
+    await vaciar();
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(publicar).toHaveBeenCalledWith(NOVEDAD);
+  });
+
+  it('si la batería no cambió no fuerza una revisión', async () => {
+    const { scheduler, execute, revisarBaterias } = crear(async () => NOVEDAD, 0);
+    await scheduler.revisarBaterias();
+    await vaciar();
+    expect(revisarBaterias).toHaveBeenCalledTimes(1);
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it('sin novedad no publica', async () => {

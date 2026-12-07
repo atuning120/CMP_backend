@@ -13,7 +13,10 @@ const crear = ({ existe = true, previas = [] as AtencionAlerta[] } = {}) => {
     listar: jest.fn(),
     contarActivas: jest.fn(),
     // Las de mantención se identifican por su estado: su turno es otro número
-    turnoDeAlerta: jest.fn(async (tipo: TipoAlertaTurno, id: number) => (!existe ? null : tipo === 'MANTENCION' ? 55 : id)),
+    buscarAlerta: jest.fn(async (tipo: TipoAlertaTurno, id: number) =>
+      !existe ? null : { idTurno: tipo === 'BATERIA_BAJA' ? null : tipo === 'MANTENCION' ? 55 : id },
+    ),
+    revisarBaterias: jest.fn(),
   } satisfies AlertaTurnoRepositoryPort;
   const atencionRepo = {
     registrar: jest.fn(async ({ comentario, idCliente }: { comentario: string | null; idCliente: string | null; fecha: Date | null }) => {
@@ -42,7 +45,7 @@ describe('AtenderAlertaUseCase', () => {
 
     const resultado = await atender.execute({ idAlerta: 'E-12', comentario: '  ', autor: JEFE });
 
-    expect(alertaRepo.turnoDeAlerta).toHaveBeenCalledWith('TURNO_EXTENDIDO', 12);
+    expect(alertaRepo.buscarAlerta).toHaveBeenCalledWith('TURNO_EXTENDIDO', 12);
     expect(atencionRepo.registrar).toHaveBeenCalledWith({ idAlerta: 'E-12', idTurno: 12, idUsuario: 4, comentario: null, idCliente: null, fecha: null });
     expect(resultado.atenciones).toHaveLength(1);
     expect(publicador.publicarAtencion).toHaveBeenCalledWith({ idAlerta: 'E-12', atenciones: resultado.atenciones });
@@ -54,14 +57,21 @@ describe('AtenderAlertaUseCase', () => {
   ])('reconoce el tipo de %s', async (idAlerta, tipo, idTurno) => {
     const { alertaRepo, atender } = crear();
     await atender.execute({ idAlerta, comentario: 'Se llamó al operador', autor: JEFE });
-    expect(alertaRepo.turnoDeAlerta).toHaveBeenCalledWith(tipo, idTurno);
+    expect(alertaRepo.buscarAlerta).toHaveBeenCalledWith(tipo, idTurno);
   });
 
   it('una alerta de mantención se registra en el turno de su estado', async () => {
     const { alertaRepo, atencionRepo, atender } = crear();
     await atender.execute({ idAlerta: 'M-900', comentario: 'Mecánico en camino', autor: JEFE });
-    expect(alertaRepo.turnoDeAlerta).toHaveBeenCalledWith('MANTENCION', 900);
+    expect(alertaRepo.buscarAlerta).toHaveBeenCalledWith('MANTENCION', 900);
     expect(atencionRepo.registrar).toHaveBeenCalledWith(expect.objectContaining({ idAlerta: 'M-900', idTurno: 55 }));
+  });
+
+  it('una alerta de batería baja de un GPS se atiende sin turno', async () => {
+    const { alertaRepo, atencionRepo, atender } = crear();
+    await atender.execute({ idAlerta: 'B-14', comentario: 'Se cambió por uno cargado', autor: JEFE });
+    expect(alertaRepo.buscarAlerta).toHaveBeenCalledWith('BATERIA_BAJA', 14);
+    expect(atencionRepo.registrar).toHaveBeenCalledWith(expect.objectContaining({ idAlerta: 'B-14', idTurno: null }));
   });
 
   it('una alerta ya atendida solo admite notas con comentario', async () => {
