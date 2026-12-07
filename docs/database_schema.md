@@ -119,8 +119,8 @@ erDiagram
     }
     ATENCION_ALERTA {
         int id_atencion PK
-        string id_alerta "E-, J- o A- + id_turno, o M- + id_turno_estado (la alerta se calcula, no se guarda)"
-        int id_turno FK
+        string id_alerta "E-, J- o A- + id_turno, M- + id_turno_estado (calculadas) o B- + id_alerta (ALERTA)"
+        int id_turno FK "NULL en las de GPS (B-)"
         int id_usuario FK
         text comentario "opcional al atender; obligatorio en notas"
         timestamptz fecha
@@ -177,6 +177,8 @@ erDiagram
         boolean atendida
         int atendida_por FK
         timestamptz atendida_en
+        timestamptz fin "BATERIA_BAJA: NULL = sigue baja"
+        smallint bateria "BATERIA_BAJA: % al detectarse"
     }
     TURNO {
         int id_turno PK
@@ -300,8 +302,8 @@ Todas las PK son `SERIAL` salvo `TRACKING_HISTORY` (PK compuesta). Los polígono
 | `ASIGNACION_GPS` | Qué GPS está instalado en qué máquina y desde cuándo | `vigente_hasta` NULL = asignación vigente; índice único parcial: una vigente por GPS. Una máquina tiene a lo más un GPS real vigente (lo cuida el módulo `gps`) además del virtual de la app, cuyas posiciones se ignoran mientras tanto |
 | `ASIGNACION_OPERADOR` | Operador a cargo de cada máquina (preseleccionada al iniciar turno), con historial | `vigente_hasta` NULL = vigente; índices únicos parciales: un vigente por máquina y por operador |
 | `TRACKING_HISTORY` | Posiciones GPS recibidas | PK (`id_history`, `timestamp`); `id_maquina` se copia al ingerir; `payload_crudo` JSONB |
-| `ALERTA` | Reservada para alertas del GPS (p. ej. `RALENTI_EXCESIVO`); hoy sin uso | `atendida` default `FALSE`; `atendida_por`/`atendida_en` NULL hasta atenderla |
-| `ATENCION_ALERTA` | Quién atendió cada alerta de turno, cuándo y con qué comentario (las alertas se calculan desde `TURNO` y, las de mantención o falla, desde `TURNO_ESTADO`). La primera fila de una alerta es su atención; las siguientes, notas | `id_alerta` ~ `^[EJAM]-[0-9]+$`; filas inmutables (sin UPDATE ni DELETE desde la app) |
+| `ALERTA` | Alertas de los GPS reales. Hoy solo `BATERIA_BAJA` (migración `030`): un episodio por cada vez que un GPS instalado reporta 20 % o menos; termina (`fin`) cuando reporta 30 % o más o deja la máquina. Se atiende en `ATENCION_ALERTA` como `B-<id_alerta>` | Un episodio abierto por GPS (índice único parcial `uq_alerta_bateria_abierta`); `bateria` NULL = fila antigua del seed (no se muestra); `atendida*` sin uso |
+| `ATENCION_ALERTA` | Quién atendió cada alerta, cuándo y con qué comentario (las de turno se calculan desde `TURNO` y, las de mantención o falla, desde `TURNO_ESTADO`; las de GPS están en `ALERTA`). La primera fila de una alerta es su atención; las siguientes, notas | `id_alerta` ~ `^[EJAMB]-[0-9]+$`; `id_turno` NULL en las de GPS; filas inmutables (sin UPDATE ni DELETE desde la app) |
 
 ### Gestión de turnos
 

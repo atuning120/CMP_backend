@@ -93,8 +93,9 @@ otra compañía se cambian por los suyos.
 | 1 | `PARAM#` | El IMEI del equipo: debe ser el registrado |
 | 2 | `APN,imovil.entelpcs.cl,entelpcs,entelpcs#` | `APN set OK!` (el equipo se reinicia en 10 s: esperar un minuto) |
 | 3 | `SERVER,0,57.156.71.98,5023,0#` | `SERVER set OK!` |
-| 4 | `RESET#` | `The terminal will restart after 20 seconds!` |
-| 5 | `STATUS#`, a los 2 o 3 minutos | Ya no debe decir `GPRS:Link Down` |
+| 4 | `MODE,2,60,0,1,0,0,1#` | `MODE SERT OK!` |
+| 5 | `RESET#` | `The terminal will restart after 20 seconds!` |
+| 6 | `STATUS#`, a los 2 o 3 minutos | Ya no debe decir `GPRS:Link Down` |
 
 - `57.156.71.98` es la IP estática de la VM `cmp-adaptador-vm` (`cmp-adaptador.chilecentral.cloudapp.azure.com`). El
   `0` del principio indica que el servidor es una IP y el del final, TCP.

@@ -12,6 +12,7 @@ const alerta = (id: string): AlertaTurno => ({
   zona: null,
   jornada: null,
   detencion: null,
+  gps: null,
   atenciones: [],
 });
 
@@ -21,7 +22,8 @@ const crear = () => {
   const alertaRepo = {
     listar: jest.fn(async (_filtro: FiltroAlertas) => estado.ids.map((id) => ({ ...alerta(id), ...estado.cambios[id] }))),
     contarActivas: jest.fn(async () => estado.activas),
-    turnoDeAlerta: jest.fn(async (_tipo: string, id: number) => id),
+    buscarAlerta: jest.fn(async () => ({ idTurno: 1 })),
+    revisarBaterias: jest.fn(async () => 0),
   } satisfies AlertaTurnoRepositoryPort;
   return { estado, alertaRepo, detectar: new DetectarAlertasNuevasUseCase(alertaRepo) };
 };
@@ -76,7 +78,7 @@ describe('DetectarAlertasNuevasUseCase', () => {
     const { estado, detectar } = crear();
     estado.ids = ['E-1'];
     await detectar.execute();
-    estado.cambios['E-1'] = { turno: { ...alerta('E-1').turno, estado: 'FINALIZADO', horaTermino: new Date(2026, 9, 7, 23, 0) } };
+    estado.cambios['E-1'] = { turno: { ...alerta('E-1').turno!, estado: 'FINALIZADO', horaTermino: new Date(2026, 9, 7, 23, 0) } };
     const novedad = await detectar.execute();
     expect(novedad?.actualizadas.map((a) => a.id)).toEqual(['E-1']);
   });

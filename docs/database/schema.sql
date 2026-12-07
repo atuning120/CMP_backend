@@ -198,10 +198,16 @@ CREATE TABLE ALERTA (
     atendida        BOOLEAN DEFAULT FALSE,
     atendida_por    INT NULL,
     atendida_en     TIMESTAMPTZ NULL,
+    fin             TIMESTAMPTZ NULL, -- BATERIA_BAJA: cuándo terminó el episodio (NULL = sigue con batería baja)
+    bateria         SMALLINT NULL,    -- BATERIA_BAJA: % que reportó el GPS al detectarse
     CONSTRAINT fk_alerta_gps FOREIGN KEY (id_gps) REFERENCES DISPOSITIVO_GPS(id_gps),
     CONSTRAINT fk_alerta_maquina FOREIGN KEY (id_maquina) REFERENCES MAQUINA(id_maquina),
     CONSTRAINT fk_alerta_usuario FOREIGN KEY (atendida_por) REFERENCES USUARIO(id_usuario) ON DELETE SET NULL
 );
+
+-- Un solo episodio de batería baja abierto por GPS (migración 030)
+CREATE UNIQUE INDEX uq_alerta_bateria_abierta ON ALERTA (id_gps) WHERE fin IS NULL AND tipo = 'BATERIA_BAJA';
+CREATE INDEX idx_alerta_tipo_fecha ON ALERTA (tipo, fecha DESC);
 
 CREATE TABLE TURNO (
     id_turno          SERIAL PRIMARY KEY,
@@ -297,13 +303,13 @@ CREATE INDEX idx_bitacora_fecha ON BITACORA_JEFE_TURNO (fecha DESC);
 -- atención; las siguientes, notas posteriores. No se borran ni se editan (auditoría)
 CREATE TABLE ATENCION_ALERTA (
     id_atencion     SERIAL PRIMARY KEY,
-    id_alerta       VARCHAR(20) NOT NULL, -- 'E-<id_turno>', 'J-<id_turno>', 'A-<id_turno>' o 'M-<id_turno_estado>'
-    id_turno        INT NOT NULL,
+    id_alerta       VARCHAR(20) NOT NULL, -- 'E-<id_turno>', 'J-<id_turno>', 'A-<id_turno>', 'M-<id_turno_estado>' o 'B-<id_alerta>' (ALERTA)
+    id_turno        INT NULL,             -- NULL en las alertas de GPS ('B-'), que no tienen turno
     id_usuario      INT NOT NULL, -- jefe de turno o administrador que la atendió
     comentario      TEXT,         -- opcional al atender; obligatorio en las notas posteriores
     fecha           TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_cliente      UUID UNIQUE,  -- generado por el cliente; hace idempotente el reintento
-    CONSTRAINT ck_atencion_alerta_id CHECK (id_alerta ~ '^[EJAM]-[0-9]+$'),
+    CONSTRAINT ck_atencion_alerta_id CHECK (id_alerta ~ '^[EJAMB]-[0-9]+$'),
     CONSTRAINT fk_atencion_turno FOREIGN KEY (id_turno) REFERENCES TURNO(id_turno) ON DELETE CASCADE,
     CONSTRAINT fk_atencion_usuario FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario)
 );

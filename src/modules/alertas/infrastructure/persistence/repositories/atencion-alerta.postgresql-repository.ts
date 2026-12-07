@@ -9,7 +9,7 @@ export class AtencionAlertaPostgresqlRepository implements AtencionAlertaReposit
 
   async registrar(datos: {
     idAlerta: string;
-    idTurno: number;
+    idTurno: number | null;
     idUsuario: number;
     comentario: string | null;
     idCliente: string | null;

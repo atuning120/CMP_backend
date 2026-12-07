@@ -18,8 +18,9 @@ export class AlertasController {
     private readonly regularizarHorometroUseCase: RegularizarHorometroUseCase,
   ) {}
 
-  // ?tipo=TODO|EXTENDIDOS|CIERRES_AUTOMATICOS&estado=TODAS|PENDIENTES|ATENDIDAS&desde=<ISO>&hasta=<ISO>
-  // &antes=<fecha ISO de la última>&antesId=<su id>&limite=30. Cada alerta trae sus atenciones (vacío = pendiente)
+  // ?tipo=TODO|EXTENDIDOS|CIERRES_AUTOMATICOS|MANTENCIONES|BATERIAS&estado=TODAS|PENDIENTES|ATENDIDAS&desde=<ISO>
+  // &hasta=<ISO>&antes=<fecha ISO de la última>&antesId=<su id>&limite=30&incluirGps=true. Cada alerta trae sus
+  // atenciones (vacío = pendiente). Las de GPS (batería baja) solo con incluirGps=true: la app móvil no lo manda
   @Get()
   async listar(
     @CurrentUser() user: { rol: string },
@@ -30,8 +31,9 @@ export class AlertasController {
     @Query('antes') antes?: string,
     @Query('antesId') antesId?: string,
     @Query('limite') limite?: string,
+    @Query('incluirGps') incluirGps?: string,
   ) {
-    return this.listarAlertasUseCase.execute({ rol: user?.rol, tipo, estado, desde, hasta, antes, antesId, limite });
+    return this.listarAlertasUseCase.execute({ rol: user?.rol, tipo, estado, desde, hasta, antes, antesId, limite, incluirGps });
   }
 
   // Atiende la alerta (la primera vez; comentario opcional) o le agrega una nota (comentario obligatorio).
