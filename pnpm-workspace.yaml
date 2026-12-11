@@ -5,3 +5,9 @@ allowBuilds:
   '@parcel/watcher': false
   protobufjs: false
   unrs-resolver: false
+
+# exceljs 4.4.0 (la última) fija unzipper ^0.10, con el Zip Slip GHSA-2756-j7rr-9464 (arreglado en 0.12.4).
+# exceljs solo usa unzipper en el lector por streaming (WorkbookReader), que el Backend no usa: xlsx.load lee con JSZip.
+# Quitar cuando exceljs suba su versión de unzipper
+overrides:
+  'exceljs>unzipper': ^0.12.5

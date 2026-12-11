@@ -92,13 +92,18 @@ otra compañía se cambian por los suyos.
 |---|---|---|
 | 1 | `PARAM#` | El IMEI del equipo: debe ser el registrado |
 | 2 | `APN,imovil.entelpcs.cl,entelpcs,entelpcs#` | `APN set OK!` (el equipo se reinicia en 10 s: esperar un minuto) |
-| 3 | `SERVER,0,57.156.71.98,5023,0#` | `SERVER set OK!` |
+| 3 | `SERVER,0,<IP_ADAPTADOR>,5023,0#` | `SERVER set OK!` |
 | 4 | `MODE,2,60,0,1,0,0,1#` | `MODE SERT OK!` |
 | 5 | `RESET#` | `The terminal will restart after 20 seconds!` |
 | 6 | `STATUS#`, a los 2 o 3 minutos | Ya no debe decir `GPRS:Link Down` |
 
-- `57.156.71.98` es la IP estática de la VM `cmp-adaptador-vm` (`cmp-adaptador.chilecentral.cloudapp.azure.com`). El
-  `0` del principio indica que el servidor es una IP y el del final, TCP.
+- `<IP_ADAPTADOR>` es la IP pública estática de la VM `cmp-adaptador-vm`. Se obtiene con:
+
+  ```bash
+  az vm show -d -g CMP_Capstone -n cmp-adaptador-vm --query publicIps -o tsv
+  ```
+
+  El `0` del principio indica que el servidor es una IP y el del final, TCP.
 - **No enviar el comando `GMT`**: las tramas ya llegan en UTC, que es lo que espera el Backend. `PARAM#` muestra la zona
   horaria del equipo (por ejemplo `W,4,0 (AUTO)`) y no hay que cambiarla.
 - Si `SERVER` responde un error, el equipo puede estar bloqueado a la plataforma del fabricante: pedir al proveedor que
@@ -158,7 +163,7 @@ máquina vieja y las posiciones desde el cambio van a la nueva, según la hora d
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | `GPRS:Link Down` | APN mal escrito, chip sin datos o sin señal | Repetir los comandos 2 a 4 y revisar el saldo del chip |
-| No hay `Login <IMEI>` en el log | El equipo apunta a otro servidor, o el puerto no responde | Repetir `SERVER` y `RESET`; probar `nc -vz 57.156.71.98 5023` |
+| No hay `Login <IMEI>` en el log | El equipo apunta a otro servidor, o el puerto no responde | Repetir `SERVER` y `RESET`; probar `nc -vz <IP_ADAPTADOR> 5023` |
 | Hay `Login` y posiciones, pero no aparece en el mapa | El IMEI no está registrado o vinculado | Flota → GPS. El log del Backend dice `posiciones no se guardaron` con el IMEI |
 | Hay `Login` pero ninguna posición | Está detenido o sin cielo abierto | Moverlo al aire libre unos minutos |
 | El log dice `la hora GPS difiere…` | Cambió la hora del equipo | Revisar si se envió `GMT` |

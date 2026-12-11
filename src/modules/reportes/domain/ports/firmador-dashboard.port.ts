@@ -1,8 +1,9 @@
 export const FIRMADOR_DASHBOARD = Symbol('FIRMADOR_DASHBOARD');
 
 // Operación: datos de la app en vivo. Estado de pago: solo el Excel del EP. Comparación: el Excel del EP contra la app.
-// Los dos últimos, filtrados por la carga elegida
-export const TIPOS_DASHBOARD = ['OPERACION', 'ESTADO_PAGO', 'COMPARACION'] as const;
+// Los dos últimos, filtrados por la carga elegida.
+// PRUEBAS: dashboard temporal para probar tarjetas en Metabase antes de pasarlas a Operación (se borrará)
+export const TIPOS_DASHBOARD = ['OPERACION', 'ESTADO_PAGO', 'COMPARACION', 'PRUEBAS'] as const;
 export type TipoDashboard = (typeof TIPOS_DASHBOARD)[number];
 
 export interface DashboardEmbebido {
