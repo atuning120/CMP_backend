@@ -10,9 +10,12 @@ import { leerPeriodo } from './leer-carga-ep';
 // Filtro bloqueado de los dashboards de estado de pago y comparación: en Metabase se llama "id_carga" y apunta a la columna id_carga
 export const PARAMETRO_CARGA = 'id_carga';
 
+// Los que se filtran por la carga del EP de un mes
+const TIPOS_POR_CARGA: readonly TipoDashboard[] = ['ESTADO_PAGO', 'COMPARACION'];
+
 export interface ObtenerDashboardDto {
   rol: string;
-  tipo: unknown; // OPERACION | ESTADO_PAGO | COMPARACION
+  tipo: unknown; // OPERACION | ESTADO_PAGO | COMPARACION | PRUEBAS
   periodo?: unknown; // AAAA-MM, obligatorio para ESTADO_PAGO y COMPARACION
 }
 
@@ -36,7 +39,7 @@ export class ObtenerDashboardUseCase {
 
     let carga: CargaEp | null = null;
     const parametros: Record<string, number> = {};
-    if (tipo !== 'OPERACION') {
+    if (TIPOS_POR_CARGA.includes(tipo)) {
       carga = await this.cargaRepo.buscarVigente(leerPeriodo(dto.periodo));
       if (!carga) throw reporteError('CARGA_NO_ENCONTRADA');
       parametros[PARAMETRO_CARGA] = carga.idCarga;

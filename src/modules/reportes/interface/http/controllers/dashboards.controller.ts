@@ -24,8 +24,13 @@ interface CamposCargaEp {
 
 const presentCarga = (carga: CargaEp) => ({ ...carga, subidoEn: carga.subidoEn.toISOString() });
 
-// /dashboards/operacion, /dashboards/estado-pago y /dashboards/comparacion
-const TIPOS: Record<string, TipoDashboard> = { operacion: 'OPERACION', 'estado-pago': 'ESTADO_PAGO', comparacion: 'COMPARACION' };
+// /dashboards/operacion, /dashboards/estado-pago, /dashboards/comparacion y /dashboards/pruebas (temporal)
+const TIPOS: Record<string, TipoDashboard> = {
+  operacion: 'OPERACION',
+  'estado-pago': 'ESTADO_PAGO',
+  comparacion: 'COMPARACION',
+  pruebas: 'PRUEBAS',
+};
 
 // Con límite: multer corta la subida al pasar los 10 MB en vez de guardar el archivo entero en memoria
 const subidaExcel = FileInterceptor('archivo', { limits: { fileSize: TAMANO_MAXIMO_EXCEL, files: 1 } });

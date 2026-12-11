@@ -16,6 +16,7 @@ describe('FirmadorDashboardMetabase', () => {
     METABASE_DASHBOARD_OPERACION: '2',
     METABASE_DASHBOARD_ESTADO_PAGO: '5',
     METABASE_DASHBOARD_COMPARACION: '8',
+    METABASE_DASHBOARD_PRUEBAS: '9',
   };
 
   it('firma el dashboard pedido con sus filtros bloqueados y una hora de vigencia', () => {
@@ -39,7 +40,7 @@ describe('FirmadorDashboardMetabase', () => {
       const token = firmador(configurado).firmar(tipo, {}, ahora)!.url.split('#')[0].split('/').pop()!;
       return (jwt.decode(token) as { resource: { dashboard: number } }).resource.dashboard;
     };
-    expect(TIPOS_DASHBOARD.map(idDe)).toEqual([2, 5, 8]);
+    expect(TIPOS_DASHBOARD.map(idDe)).toEqual([2, 5, 8, 9]);
   });
 
   it('null si falta la URL, la clave o el id del dashboard', () => {

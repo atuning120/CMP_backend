@@ -451,7 +451,9 @@ JOIN public.maquina m ON m.id_maquina = tu.id_maquina
 LEFT JOIN reparto r ON r.id_turno = tu.id_turno
 LEFT JOIN public.area a ON a.id_area = r.id_area;
 
--- Tiempo en cada estado operacional (productivo, demora, mantención) en vivo
+-- Tiempo en cada estado operacional (productivo, demora, mantención) en vivo.
+-- hasta_cierre_auto (031): el tramo que seguía abierto cuando el sistema cerró el turno a las 13 h (sin respaldo del
+-- operador); el dashboard de Operación lo excluye de disponibilidad, utilización y rendimiento
 CREATE OR REPLACE VIEW reportes.v_estados_app AS
 SELECT te.id_turno_estado,
        t.id_turno,
@@ -464,7 +466,9 @@ SELECT te.id_turno_estado,
        eo.es_productivo,
        te.inicio,
        COALESCE(te.fin, t.hora_termino) AS fin,
-       ROUND((EXTRACT(EPOCH FROM COALESCE(te.fin, t.hora_termino, CURRENT_TIMESTAMP) - te.inicio) / 3600)::numeric, 2) AS horas
+       ROUND((EXTRACT(EPOCH FROM COALESCE(te.fin, t.hora_termino, CURRENT_TIMESTAMP) - te.inicio) / 3600)::numeric, 4) AS horas,
+       t.estado::VARCHAR(20) AS estado_turno,
+       COALESCE(t.estado = 'CERRADO_AUTO' AND COALESCE(te.fin, t.hora_termino) >= t.hora_termino, FALSE) AS hasta_cierre_auto
 FROM public.turno_estado te
 JOIN public.turno t ON t.id_turno = te.id_turno
 JOIN public.maquina m ON m.id_maquina = t.id_maquina

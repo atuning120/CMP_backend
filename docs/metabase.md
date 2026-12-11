@@ -115,6 +115,7 @@ credenciales que Metabase guarda; si se pierde hay que volver a ingresar la cont
    | `METABASE_DASHBOARD_OPERACION` | id del dashboard Operación: el número de su URL (`/dashboard/2-operacion` → `2`) |
    | `METABASE_DASHBOARD_ESTADO_PAGO` | id del dashboard Estado de pago |
    | `METABASE_DASHBOARD_COMPARACION` | id del dashboard Comparación |
+   | `METABASE_DASHBOARD_PRUEBAS` | temporal: id del dashboard de pruebas ("Dashboard 2", `5`). Opcional: sin ella solo esa pestaña muestra el error |
 
    Sin ellas, `GET /dashboards/:tipo` responde 503 `METABASE_NO_CONFIGURADO`.
 2. En cada dashboard: **Compartir → Incrustar → Incrustación para invitados** → configurar parámetros → **Publicar**.
@@ -155,6 +156,12 @@ dashboards (`ConexionReportes`): el resto del Backend sigue en `cmp_db`.
 Desde la migración 021 Metabase solo ve las views (`v_cargas`, `v_horas_excel`, `v_horometros_excel`, `v_horas_app`,
 `v_estados_app` y, desde la 024, `v_tarifas_garantizadas` y `v_tarifas_diferenciadas` y, desde la 028, `v_comparacion`), no las tablas base. Sumar siempre `horas`, no los horómetros (en `v_horas_app` se repiten si el turno
 pasó por varias áreas).
+
+`v_estados_app` (desde la 031) trae `horas` con 4 decimales, `estado_turno` (`EN_CURSO`, `CERRADO`, `CERRADO_AUTO`) y
+`hasta_cierre_auto`: el tramo que seguía abierto cuando el sistema cerró el turno a las 13 h, sin respaldo del operador.
+Las tarjetas de disponibilidad, utilización, rendimiento, MTTR y MTBF lo excluyen (`WHERE NOT hasta_cierre_auto`); las de
+calidad del registro lo miden. En preguntas SQL con filtros de campo, leer la view sin alias dentro de un CTE `base`.
+Las 24 consultas del dashboard de Operación están en `docs/metabase-dashboard-operacion.sql`.
 
 `v_horas_excel` tiene la misma estructura que la hoja "Base de datos" del EP desde el #08 (migración 022): `ID`,
 `Equipo` (Bulldozer, Cargador Frontal...), `N° Interno` (código de la máquina), `Codigo Report`, `Fecha` (jornada del

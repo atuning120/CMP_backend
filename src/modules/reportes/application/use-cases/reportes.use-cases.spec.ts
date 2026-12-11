@@ -207,6 +207,8 @@ describe('Dashboards', () => {
     const { dashboard, firmador, cargaRepo } = crear(null, cargaJunio);
     await expect(dashboard.execute({ rol: 'ADMIN', tipo: 'OPERACION' }, ahora)).resolves.toMatchObject({ carga: null });
     expect(firmador.firmar).toHaveBeenLastCalledWith('OPERACION', {}, ahora);
+    await expect(dashboard.execute({ rol: 'ADMIN', tipo: 'PRUEBAS' }, ahora)).resolves.toMatchObject({ carga: null });
+    expect(firmador.firmar).toHaveBeenLastCalledWith('PRUEBAS', {}, ahora);
 
     const estadoPago = await dashboard.execute({ rol: 'ADMIN', tipo: 'ESTADO_PAGO', periodo: '2026-06' }, ahora);
     expect(firmador.firmar).toHaveBeenLastCalledWith('ESTADO_PAGO', { id_carga: 7 }, ahora);
