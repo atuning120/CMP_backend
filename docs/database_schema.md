@@ -142,6 +142,18 @@ erDiagram
         string numero_sim
         string estado
     }
+    COMANDO_GPS {
+        int id_comando PK
+        int id_gps FK
+        string texto "STATUS#"
+        string estado "PENDIENTE, EN_COLA, ENVIADO, RESPONDIDO, RECHAZADO"
+        text respuesta
+        int id_usuario FK
+        timestamptz creado
+        timestamptz entregado
+        timestamptz enviado
+        timestamptz respondido
+    }
     ASIGNACION_GPS {
         int id_asignacion PK
         int id_gps FK
@@ -246,6 +258,8 @@ erDiagram
     USUARIO ||--o{ AUDITORIA_GEOCERCA : "realiza"
     USUARIO ||--o{ REFRESH_TOKEN : "mantiene sesiones"
     USUARIO |o--o{ VERSION_APP : "publica"
+    USUARIO |o--o{ COMANDO_GPS : "envía"
+    DISPOSITIVO_GPS ||--o{ COMANDO_GPS : "recibe"
     USUARIO |o--o{ AREA : "modifica"
     USUARIO |o--o{ ZONA_TRABAJO : "modifica"
     USUARIO |o--o{ ALERTA : "atiende"
@@ -290,6 +304,7 @@ Todas las PK son `SERIAL` salvo `TRACKING_HISTORY` (PK compuesta). Los polígono
 | `MAQUINA` | Equipo de la flota | `estado` ∈ `ACTIVA`, `BAJO_OBSERVACION`, `EN_MANTENIMIENTO`, `EN_RESERVA`, `SIN_OPERADOR`, `BAJA` ("Sin asignar" se deduce de la asignación); `nombre` y `patente` únicos (sin distinguir mayúsculas); `id_cliente` UNIQUE (incorporación idempotente) |
 | `MODELO_MAQUINA` | Modelo genérico por tipo de máquina ("Datos Previos" al incorporar una máquina); sin relaciones | (`marca`, `modelo`) únicos sin distinguir mayúsculas; `activo` default `TRUE` |
 | `DISPOSITIVO_GPS` | Equipo de telemetría | `imei` UNIQUE |
+| `COMANDO_GPS` | Comandos que el ADMIN manda a un GPS desde el panel web (migración `032`), el mismo texto que por SMS; el adaptador los toma con long-polling, los envía por TCP (`0x80`) y devuelve la respuesta (`0x21`) | `estado` ∈ `PENDIENTE`, `EN_COLA` (lo tiene el adaptador), `ENVIADO`, `RESPONDIDO`, `RECHAZADO`; "sin respuesta" (enviado hace > 5 min) y "expirado" (> 24 h sin enviarse) se calculan al leer |
 | `BITACORA_JEFE_TURNO` | Acciones del jefe de turno sobre la flota con motivo y observación; junto con `TURNO` forma el historial | `accion` ∈ `INCORPORAR`, `EDITAR`, `HABILITAR`, `DESHABILITAR`, `CAMBIAR_ESTADO`, `REEMPLAZAR`, `DEVOLVER`, `REGULARIZAR` (horómetro de un cierre automático, escrita desde `alertas`; migración `026`); `motivo` obligatorio; `detalle` JSONB |
 | `REFRESH_TOKEN` | Sesiones de la app móvil (un registro por emisión; se rotan en cada `/auth/refresh`) | `token_hash` UNIQUE (nunca se guarda el token en claro); `revocado_en` NULL = vigente |
 | `VERSION_APP` | Historial de versiones de la app móvil para la página pública de descarga (migración `023`); el archivo vive en el contenedor privado `apk` de Azure Blob | `version` UNIQUE con formato `N.N.N`; `archivo` UNIQUE; `publicada` = FALSE: retirada (no se muestra ni se descarga) |
@@ -337,6 +352,8 @@ Metabase lee solo las views de este schema con el usuario `metabase_lector` (mig
 | `fk_usuario_operador` | `USUARIO.id_operador` | `OPERADOR.id_operador` | SET NULL |
 | `fk_refresh_usuario` | `REFRESH_TOKEN.id_usuario` | `USUARIO.id_usuario` | CASCADE |
 | `fk_version_app_usuario` | `VERSION_APP.subida_por` | `USUARIO.id_usuario` | SET NULL |
+| `fk_comando_gps_gps` | `COMANDO_GPS.id_gps` | `DISPOSITIVO_GPS.id_gps` | NO ACTION |
+| `fk_comando_gps_usuario` | `COMANDO_GPS.id_usuario` | `USUARIO.id_usuario` | SET NULL |
 | `fk_area_usuario` | `AREA.modificado_por` | `USUARIO.id_usuario` | SET NULL |
 | `fk_zona_area` | `ZONA_TRABAJO.id_area` | `AREA.id_area` | CASCADE |
 | `fk_zona_usuario` | `ZONA_TRABAJO.modificado_por` | `USUARIO.id_usuario` | SET NULL |
@@ -374,7 +391,7 @@ Metabase lee solo las views de este schema con el usuario `metabase_lector` (mig
 | `OPERADOR` | `operadores` |
 | `AREA`, `ZONA_TRABAJO`, `AUDITORIA_GEOCERCA` | `geocercas` |
 | `MAQUINA`, `MODELO_MAQUINA`, `ASIGNACION_OPERADOR` | `maquinas` |
-| `DISPOSITIVO_GPS`, `ASIGNACION_GPS` | `gps` (los virtuales de la app, `tracking`) |
+| `DISPOSITIVO_GPS`, `ASIGNACION_GPS`, `COMANDO_GPS` | `gps` (los virtuales de la app, `tracking`) |
 | `BITACORA_JEFE_TURNO` (escritura desde `maquinas` y `gps`) | `historial` |
 | `TRACKING_HISTORY` | `tracking` |
 | `ALERTA`, `ATENCION_ALERTA` | `alertas` |

@@ -55,3 +55,26 @@ export class AsignarGpsRequestDto extends DesvincularGpsRequestDto {
   @IsInt()
   idGpsDesplazado?: number | null;
 }
+
+export class EnviarComandoGpsRequestDto {
+  // El mismo texto que por SMS, p. ej. 'STATUS#'
+  @IsOptional()
+  @IsString()
+  comando?: string;
+}
+
+// Lo que informa el adaptador de un comando
+export class ResultadoComandoGpsRequestDto {
+  @IsOptional()
+  @IsString()
+  estado?: string;
+
+  @IsOptional()
+  @IsString()
+  respuesta?: string;
+
+  // ISO
+  @IsOptional()
+  @IsString()
+  fecha?: string;
+}

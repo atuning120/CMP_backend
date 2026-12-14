@@ -13,7 +13,7 @@ import { LimpiezaDeTrazas } from './limpieza-trazas';
  */
 
 // Ruido que gastaría cuota sin aportar: el probe de Azure, los preflight CORS, las posiciones del adaptador (cada ~30 s
-// por máquina) y el polling de Socket.IO
+// por máquina), su long-polling de comandos (siempre abierto, ~25 s cada uno) y el polling de Socket.IO
 export function ignorarRequest(metodo: string | undefined, url: string | undefined): boolean {
   const ruta = (url ?? '').split('?')[0];
   return (
@@ -21,7 +21,8 @@ export function ignorarRequest(metodo: string | undefined, url: string | undefin
     ruta === '/health' ||
     ruta.startsWith('/health/') ||
     ruta.startsWith('/socket.io') ||
-    (metodo === 'POST' && ruta === '/tracking/posiciones')
+    (metodo === 'POST' && ruta === '/tracking/posiciones') ||
+    (metodo === 'GET' && ruta === '/adaptador/comandos/pendientes')
   );
 }
 

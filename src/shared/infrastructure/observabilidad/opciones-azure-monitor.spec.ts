@@ -61,6 +61,8 @@ describe('opciones de Application Insights', () => {
     ['GET', '/socket.io/?EIO=4&transport=polling', true],
     ['POST', '/tracking/posiciones', true],
     ['POST', '/tracking/posiciones?x=1', true],
+    ['GET', '/adaptador/comandos/pendientes?esperar=25', true],
+    ['POST', '/adaptador/comandos/7/resultado', false],
     ['GET', '/tracking/turnos/5/recorrido', false],
     ['GET', '/healthy', false],
     ['POST', '/turnos/estados', false],

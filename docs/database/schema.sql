@@ -343,6 +343,27 @@ CREATE TABLE VERSION_APP (
     CONSTRAINT fk_version_app_usuario FOREIGN KEY (subida_por) REFERENCES USUARIO(id_usuario) ON DELETE SET NULL
 );
 
+-- Comandos a los GPS desde el panel web (solo ADMIN, migración 032): el mismo texto que por SMS. El adaptador los pide
+-- con long-polling, los manda por la conexión TCP del equipo (0x80) y devuelve la respuesta (0x21). "Sin respuesta" y
+-- "expirado" no se guardan: los calcula el Backend al leer
+CREATE TABLE COMANDO_GPS (
+    id_comando      SERIAL PRIMARY KEY,
+    id_gps          INT NOT NULL,
+    texto           VARCHAR(200) NOT NULL, -- 'MODE,2,60,0,1,0,0,1#', ya validado contra la lista de permitidos
+    estado          VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE'
+                    CHECK (estado IN ('PENDIENTE', 'EN_COLA', 'ENVIADO', 'RESPONDIDO', 'RECHAZADO')),
+    respuesta       TEXT NULL, -- lo que contestó el equipo, o el motivo del rechazo del adaptador
+    id_usuario      INT NULL, -- quién lo mandó
+    creado          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    entregado       TIMESTAMPTZ NULL, -- lo tomó el adaptador
+    enviado         TIMESTAMPTZ NULL, -- salió hacia el equipo
+    respondido      TIMESTAMPTZ NULL,
+    CONSTRAINT fk_comando_gps_gps FOREIGN KEY (id_gps) REFERENCES DISPOSITIVO_GPS(id_gps),
+    CONSTRAINT fk_comando_gps_usuario FOREIGN KEY (id_usuario) REFERENCES USUARIO(id_usuario) ON DELETE SET NULL
+);
+CREATE INDEX idx_comando_gps_abiertos ON COMANDO_GPS (creado) WHERE estado IN ('PENDIENTE', 'EN_COLA');
+CREATE INDEX idx_comando_gps_gps ON COMANDO_GPS (id_gps, creado DESC);
+
 -- Reportes para Metabase (migraciones 016, 017, 020 a 022, 024 y 028): carga mensual del Excel del EP del contratista y views que
 -- leen los dashboards. Los usuarios de Postgres de Metabase (metabase_app, metabase_lector) se crean con la migración
 -- 016, no aquí; la 021 deja a metabase_lector viendo solo las views.

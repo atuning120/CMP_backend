@@ -13,7 +13,10 @@ export type GpsErrorCode =
   | 'GPS_SIN_MAQUINA'
   | 'SIN_CAMBIOS'
   | 'MAQUINA_CON_GPS'
-  | 'GPS_MODIFICADO';
+  | 'GPS_MODIFICADO'
+  | 'COMANDO_SIN_PERMISO'
+  | 'COMANDO_INVALIDO'
+  | 'COMANDO_NO_ENCONTRADO';
 
 export const gpsError = (code: GpsErrorCode, detalle?: string) => {
   switch (code) {
@@ -46,5 +49,11 @@ export const gpsError = (code: GpsErrorCode, detalle?: string) => {
         code,
         message: 'Otra persona cambió este GPS o la máquina mientras hacías el cambio. Revisa cómo quedó e intenta nuevamente',
       });
+    case 'COMANDO_SIN_PERMISO':
+      return new ForbiddenException({ statusCode: 403, code, message: 'Solo un administrador puede mandar comandos a los GPS' });
+    case 'COMANDO_INVALIDO':
+      return new BadRequestException({ statusCode: 400, code, message: detalle ?? 'El comando no es válido' });
+    case 'COMANDO_NO_ENCONTRADO':
+      return new NotFoundException({ statusCode: 404, code, message: 'El comando no existe' });
   }
 };

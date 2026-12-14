@@ -24,8 +24,9 @@ export interface LineaRequest {
   abortada?: true;
 }
 
-// El probe de Azure consulta /health cada pocos segundos: registrarlo solo agrega ruido y costo
-const OMITIDAS = new Set(['/health']);
+// El probe de Azure consulta /health cada pocos segundos, y el adaptador espera comandos con long-polling (una consulta
+// tras otra, todo el día): registrarlos solo agrega ruido y costo
+const OMITIDAS = new Set(['/health', '/adaptador/comandos/pendientes']);
 const LARGO_MAXIMO_RUTA = 200;
 
 interface UsuarioJwt {
