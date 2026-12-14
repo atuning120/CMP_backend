@@ -53,6 +53,9 @@ const MATRIZ: Record<string, string> = {
   'PATCH /gps/:idGps': GESTION,
   'POST /gps/:idGps/asignacion': GESTION,
   'POST /gps/:idGps/desvinculacion': GESTION,
+  // Comandos a los GPS (texto de SMS por la conexión TCP): solo el administrador
+  'GET /gps/comandos': 'ADMIN',
+  'POST /gps/:idGps/comandos': 'ADMIN',
   'GET /alertas': GESTION,
   'POST /alertas/:idAlerta/atenciones': GESTION,
   'POST /alertas/:idAlerta/horometro-final': GESTION,
@@ -104,7 +107,11 @@ const PUBLICAS = new Set([
   'GET /app-movil/descarga',
   'GET /app-movil/versiones/:idVersion/descarga',
 ]);
-const CON_API_KEY = new Set(['POST /tracking/posiciones']);
+const CON_API_KEY = new Set([
+  'POST /tracking/posiciones',
+  'GET /adaptador/comandos/pendientes',
+  'POST /adaptador/comandos/:idComando/resultado',
+]);
 
 interface Ruta {
   clave: string;
