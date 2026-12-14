@@ -93,19 +93,37 @@ export class ComandosGpsPostgresqlRepository implements ComandosGpsRepositoryPor
    * Solo avanza: ENVIADO desde PENDIENTE/EN_COLA; RESPONDIDO desde cualquiera no final (si el aviso de "enviado" se
    * perdió, la respuesta igual vale); RECHAZADO solo si no había salido. Un aviso repetido (reintento) no hace nada.
    * El UPDATE del WITH corre aunque el SELECT no lo lea.
+   * Cada caso manda exactamente los parámetros que usa: PostgreSQL rechaza uno de más ("bind message supplies 3
+   * parameters, but prepared statement requires 2").
    */
   async registrarResultado(idComando: number, resultado: ResultadoAdaptador): Promise<boolean> {
-    const cambio = {
-      ENVIADO: `SET estado = 'ENVIADO', enviado = $2 WHERE id_comando = $1 AND estado IN ('PENDIENTE', 'EN_COLA')`,
-      RESPONDIDO: `SET estado = 'RESPONDIDO', respondido = $2, enviado = COALESCE(enviado, $2), respuesta = $3
-                   WHERE id_comando = $1 AND estado NOT IN ('RESPONDIDO', 'RECHAZADO')`,
-      RECHAZADO: `SET estado = 'RECHAZADO', respuesta = $3 WHERE id_comando = $1 AND estado IN ('PENDIENTE', 'EN_COLA')`,
-    }[resultado.estado];
+    const [cambio, parametros] = this.cambioDeResultado(idComando, resultado);
     const [fila]: { existe: boolean }[] = await this.dataSource.query(
       `WITH cambio AS (UPDATE comando_gps ${cambio} RETURNING 1)
        SELECT EXISTS (SELECT 1 FROM comando_gps WHERE id_comando = $1) AS existe`,
-      [idComando, resultado.fecha, 'respuesta' in resultado ? resultado.respuesta : null],
+      parametros,
     );
     return fila?.existe === true;
+  }
+
+  private cambioDeResultado(idComando: number, resultado: ResultadoAdaptador): [string, unknown[]] {
+    switch (resultado.estado) {
+      case 'ENVIADO':
+        return [
+          `SET estado = 'ENVIADO', enviado = $2 WHERE id_comando = $1 AND estado IN ('PENDIENTE', 'EN_COLA')`,
+          [idComando, resultado.fecha],
+        ];
+      case 'RESPONDIDO':
+        return [
+          `SET estado = 'RESPONDIDO', respondido = $2, enviado = COALESCE(enviado, $2), respuesta = $3
+           WHERE id_comando = $1 AND estado NOT IN ('RESPONDIDO', 'RECHAZADO')`,
+          [idComando, resultado.fecha, resultado.respuesta],
+        ];
+      case 'RECHAZADO':
+        return [
+          `SET estado = 'RECHAZADO', respuesta = $2 WHERE id_comando = $1 AND estado IN ('PENDIENTE', 'EN_COLA')`,
+          [idComando, resultado.respuesta],
+        ];
+    }
   }
 }
