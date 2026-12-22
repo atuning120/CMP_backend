@@ -66,3 +66,6 @@ graphify-out/
 
 # CA de la base de desarrollo (ca.pem de Aiven, ver DB_SSL_CA)
 certs/
+
+# Claude Code: configuración local, no se sube al repositorio
+.claude/
