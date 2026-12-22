@@ -155,6 +155,7 @@ En local van en `.env`; en Azure, como variables y secrets del Container App, nu
 | `AZURE_STORAGE_CONTAINER`, `AZURE_STORAGE_CONTAINER_APK` | No | Contenedores de fotos y de APK (`apk` por defecto). |
 | `EVIDENCIAS_DIR` | No | Carpeta de las fotos cuando no hay Blob Storage (`storage/evidencias`). |
 | `METABASE_SITE_URL`, `METABASE_SECRET_KEY` | No | Dashboards embebidos de Metabase. Ver `docs/metabase.md`. |
+| `METABASE_DASHBOARD_OPERACION`, `METABASE_DASHBOARD_ESTADO_PAGO`, `METABASE_DASHBOARD_COMPARACION` | No | Id de cada dashboard que muestra el panel web. Sin ellos, Dashboards responde "no configurado". |
 | `REPORTES_DB_*` | No | Conexión distinta para el esquema `reportes`, con el mismo formato que `DB_*`. |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | No | Envía trazas y errores a Application Insights. Sin ella no se envía nada. |
 | `AZURE_AD_CLIENT_ID`, `AZURE_AD_JWKS_URI`, `AZURE_AD_TENANTS_PERMITIDOS`, `WEB_DOMINIOS_PERMITIDOS` | No | Inicio de sesión con Microsoft, hoy deshabilitado en el panel web. |
